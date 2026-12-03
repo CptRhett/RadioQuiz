@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><title>Operation Night Heron: Radio Test</title>
+<style>
+:root{--bg:#e4e9ed;--card:#f8fafb;--ink:#14202b;--mut:#56646f;--line:#c4ced6;--acc:#1d5fa8;--ok:#1f7a4d;--okbg:#d8efe2;--bad:#b3302f;--wait:#8a6a12;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f151b;--card:#18212a;--ink:#e3e9ee;--mut:#98a6b2;--line:#2c3945;--acc:#74aeea;--ok:#5fd09a;--okbg:#17372a;--bad:#ff8a84;--wait:#e0b84a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f151b;--card:#18212a;--ink:#e3e9ee;--mut:#98a6b2;--line:#2c3945;--acc:#74aeea;--ok:#5fd09a;--okbg:#17372a;--bad:#ff8a84;--wait:#e0b84a;color-scheme:dark}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 120px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:10px 16px 8px;border-bottom:1px solid var(--line)}
+.wrap{max-width:780px;margin:0 auto}
+h1,h2,h3{font-family:"Bahnschrift","DIN Alternate","Arial Narrow",system-ui,sans-serif;margin:0}
+h1{font-size:1.3rem;line-height:1.2}h2{font-size:1.45rem;line-height:1.2;margin:2px 0 6px}h3{font-size:1rem;margin:16px 0 6px}
+.eyebrow{font:600 .75rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+#prog{font:600 .85rem ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+#tabs{display:flex;gap:6px;overflow-x:auto}
+#tabs button{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 10px;border-radius:999px;font:inherit;font-size:.82rem;cursor:pointer}
+#tabs .num{font:700 .75rem ui-monospace,Menlo,Consolas,monospace}
+#tabs button[aria-current="step"]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+#tabs button.done .num::after{content:" ✓"}
+#tabs button[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+main{padding:20px 16px 40px}section[hidden]{display:none}
+.skip{position:absolute;left:-999px;top:0;background:var(--acc);color:var(--bg);padding:8px 14px;z-index:20;border-radius:0 0 6px 0}.skip:focus{left:0}
+#lock:not(:empty){margin-top:6px}#secs:focus,h2:focus{outline:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (pointer:coarse){.p{min-height:46px}.sm{min-height:38px;padding:6px 12px}#tabs button{min-height:44px}}
+.desc{color:var(--mut);margin:0 0 12px}
+.meter{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:10px 0 4px}.meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.cnt{font:600 .8rem ui-monospace,Menlo,Consolas,monospace;color:var(--mut)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0}
+.qh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.qh b{font:700 .8rem ui-monospace,Menlo,Consolas,monospace;background:var(--ink);color:var(--bg);border-radius:4px;padding:1px 7px}
+.ctx{margin:0 0 10px;padding-left:10px;border-left:3px solid var(--line);color:var(--mut)}
+.ctx span,.tx span{display:block;font:600 .75rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;margin-bottom:1px}
+.tx{margin:0;line-height:2.15}.tx span{color:var(--acc)}
+.tx input{font:600 1rem ui-monospace,Menlo,Consolas,monospace;width:10.5em;max-width:100%;margin:0 3px;padding:1px 6px;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--mut);border-radius:0}
+.tx input:focus-visible,.f input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.p,.sm{border:1px solid var(--acc);background:var(--acc);color:var(--bg);font:600 .9rem system-ui,sans-serif;padding:9px 16px;border-radius:6px;cursor:pointer}
+.sm{padding:3px 9px;font-size:.8rem}.alt{background:transparent!important;color:var(--acc)!important}
+.p:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 6px}.hint{color:var(--mut);font-size:.85rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+.f label{display:block;font-weight:600;margin:10px 0 3px}.f input{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid var(--line);border-bottom:2px solid var(--acc);border-radius:4px;background:transparent;color:var(--ink)}
+textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:4px;padding:8px;font:16px ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:transparent}
+.out{font:700 1.6rem "Bahnschrift","DIN Alternate","Arial Narrow",system-ui,sans-serif;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.mk{font-weight:700}.m1{color:var(--ok)}.m0{color:var(--bad)}.mn{color:var(--wait)}
+.row{padding:8px 10px;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:6px;margin-bottom:6px;background:var(--card)}
+.row.r1{border-left-color:var(--ok)}.row.r0{border-left-color:var(--bad)}.row.rn{border-left-color:var(--wait)}
+.key{color:var(--mut);font-size:.85rem}.note{color:var(--wait);font-weight:600}
+@media (max-width:480px){.tx input{width:9em}.q{padding:12px}#tabs .lb{display:none}#tabs button[aria-current="step"] .lb{display:inline}}
+</style></head>
+<body><a class="skip" href="#secs">Skip to the test</a><noscript><p style="padding:16px">This test needs JavaScript. Please turn it on or try another browser.</p></noscript>
+<header><div class="wrap">
+<div class="top"><div><div class="eyebrow">Radio basics quiz</div><h1>Operation Night Heron</h1></div><span id="prog" aria-live="polite"></span></div>
+<nav id="tabs" aria-label="Test sections"></nav><div id="lock" class="note" role="status"></div>
+</div></header>
+<main><div class="wrap" id="secs" tabindex="-1"></div></main>
+<dialog id="welcome" aria-labelledby="welcome-title"><h2 id="welcome-title">Saved attempt on this device</h2><div class="acts"><button id="resume" class="p">Resume saved attempt</button><button class="p alt reset">Start a new attempt</button></div></dialog>
+<div class="wrap"><button class="sm alt reset">Start a new attempt</button></div><script>const P=[["Checks","Radio checks & message handling","Give the short radio phrase that fits each blank.",7],["Etiquette","Radio etiquette","Complete each sentence with the term that best fits.",6]];
+const SL=[["a1",0,"Before moving out you want {c1} to tell you how strong and readable your signal is.","{c2}: “{c1}, this is {c2}. ___.”"],["a2",0,"{c1} asked for a signal check and you hear them perfectly.","{c2}: “{c1}, ___.”"],["a4",0,"Static wiped out part of {c1}’s order. Ask for it again using the correct phrase (never the word reserved for fire instructions).","{c2}: “{c1}, ___.”"],["a5",0,"{c2} reported Door {d} as unlocked, then realized it is locked. Fix the mistake on the net.","{c2}: “___, Door {d} is locked.”"],["a6",0,"{c1} gave a clear order. You want them to know you understood it, without promising anything.","{c2}: “___.”"],["a9",0,"You finish one report that needs orders in reply, then a second report that needs no answer.","Report 1: “…{c1}, ___.” Report 2: “…{c1}, ___.”"],["b2",0,"You need to spell the street name “Marlowe” and want everyone to know letters are coming.","{c2}: “___: M-A-R-L-O-W-E.”"],["f1",1,"You are about to key your microphone and can hear two voices already on the net.","Before transmitting, always ___ first so you don’t talk over another station."],["f3",1,"A new operator rambles for a full minute on every transmission.","Good radio traffic is clear, ___ and to the point. Think first, then key the mic."],["f4",1,"After a mistake, a frustrated teammate swears on the net.","Swearing and insults never belong on the radio. Keep your language ___ at all times."],["f5",1,"{c2} says a teammate’s full name and home address aloud over the net.","Protect people by referring to them by their ___ instead of their real names."],["f6",1,"Traffic is getting messy and someone must direct who speaks and when.","The station that directs traffic and keeps order on the net is called ___. (two words)"],["f7",1,"{c2} was issued a radio at the start of the shift and signed for it.","The person a radio is issued to is ___ for it: keeping it charged, secure and working."]];
+const answers={"a1":["radio check|signal check"],"a2":["loud and clear|five by five|5 by 5"],"a4":["say again"],"a5":["correction"],"a6":["roger|received"],"a9":["over","out"],"b2":["I spell"],"f1":["listen|listen to the channel|monitor the channel"],"f3":["brief|concise|short"],"f4":["professional|respectful|appropriate|civil|clean"],"f5":["callsign|callsigns|call sign|call signs"],"f6":["net control"],"f7":["responsible|accountable"]};
+const SEP="¦¦",U=["Alpha","Bravo","Charlie","Delta","Echo","Foxtrot","Golf","Hotel"];
+const SB=Object.fromEntries(SL.map(s=>[s[0],s]));
+const nbl=s=>s[3].split("___").length-1;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,"");
+const clean=s=>String(s).replace(/¦/g,"").slice(0,200);
+function rng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=(h^h>>>16)>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fill(s,seed){const r=rng(seed+s[0]),u=shuf(U,r),v={};
+  ["c1","c2","c3"].forEach((k,i)=>v[k]=u[i]+" "+(1+Math.floor(r()*4)));
+  v.d=1+Math.floor(r()*6);v.r=1+Math.floor(r()*9);v.n=1+Math.floor(r()*4);
+  const f=t=>t.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m);return[f(s[2]),f(s[3])]}
+function draw(seed){const ids=[];P.forEach((p,pi)=>{const r=rng(seed+"p"+pi);shuf(SL.filter(s=>s[1]===pi).map(s=>s[0]),r).slice(0,p[3]).forEach(i=>ids.push(i))});return ids}
+
+function review(attempt){
+  return draw(attempt.seed).flatMap(id=>{
+    const [situation,prompt]=fill(SB[id],attempt.seed);
+    return answers[id].map((entry,i)=>{
+      const response=attempt.a[id][i];
+      const accepted=entry.split('|');
+      return {situation,prompt,id,index:i,response,accepted,correct:accepted.some(word=>norm(word)===norm(response))};
+    });
+  });
+}
+const pack=bytes=>btoa(Array.from(new Uint8Array(bytes),b=>String.fromCharCode(b)).join(''));
+const unpack=str=>Uint8Array.from(atob(str),c=>c.charCodeAt(0));
+const algorithm={name:'RSA-OAEP',hash:'SHA-256'};
+let st={seed:Math.random().toString(36).slice(2,8),a:{},cs:"",nm:""};
+try{const o=JSON.parse(localStorage.getItem("night-heron-basics-v1")||"null");if(o&&/^[a-z0-9]{4,12}$/.test(o.seed))st={seed:o.seed,a:o.a||{},cs:o.cs||"",nm:o.nm||""}}catch(e){}
+const ids=draw(st.seed);
+ids.forEach(id=>{const n=nbl(SB[id]);st.a[id]=Array.from({length:n},(_,k)=>clean((st.a[id]||[])[k]||""))});
+const save=()=>{try{localStorage.setItem("night-heron-basics-v1",JSON.stringify(st))}catch(e){}};
+const filled=id=>st.a[id].every(x=>x.trim());
+const inPart=pi=>ids.filter(id=>SB[id][1]===pi);
+const left=pi=>inPart(pi).filter(id=>!filled(id)).length;
+const firstOpen=()=>{for(let i=0;i<P.length;i++)if(left(i))return i;return P.length};
+const SO=P.length;let cur=0,ADM=-1;
+const secs=$("secs"),tabs=$("tabs"),panes=[],meters=[],cnts=[],nexts=[],hints=[];
+function addPane(label,el,n){el.hidden=true;secs.append(el);const t=document.createElement("button");t.setAttribute("aria-label",(typeof n==="number"?"Part "+n+": ":"")+label);t.innerHTML="<span class=num>"+n+"</span><span class=lb>"+esc(label)+"</span>";const i=panes.length;t.onclick=()=>show(i);tabs.append(t);panes.push({el,t});return i}
+function allowed(i){if(i===ADM||i===cur)return true;const curDone=cur>=SO||left(cur)===0;return curDone&&i<=firstOpen()}
+let lt;function show(i,quiet){if(!allowed(i)){const m=$("lock");m.textContent=(cur<SO&&left(cur))?"Answer every question in this part before moving on.":"Finish the earlier parts first.";clearTimeout(lt);lt=setTimeout(()=>{m.textContent=""},4000);return}panes.forEach((p,k)=>{p.el.hidden=k!=i});if(i!==ADM)cur=i;paint();if(!quiet){scrollTo({top:0});const h=panes[i].el.querySelector("h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}if(panes[i].onshow)panes[i].onshow()}
+let q=0;
+P.forEach(([short,title,brief,n],pi)=>{
+  const s=document.createElement("section");
+  s.innerHTML="<div class=eyebrow>Part "+(pi+1)+" of "+P.length+"</div><h2>"+esc(title)+"</h2><p class=desc>"+esc(brief)+"</p><div class=meter aria-hidden=true><i></i></div><div class=cnt></div><div class=list></div><div class=acts><button class=p></button><span class=hint></span></div>";
+  const list=s.querySelector(".list");
+  inPart(pi).forEach(id=>{const [c,t]=fill(SB[id],st.seed);q++;
+    const card=document.createElement("div");card.className="q";
+    card.innerHTML="<div class=qh><b>Q"+q+"</b></div><p class=ctx><span>Situation</span>"+esc(c)+"</p>";
+    const tx=document.createElement("p");tx.className="tx";const lab=document.createElement("span");lab.textContent="Your call";tx.append(lab);
+    t.split("___").forEach((seg,k,arr)=>{tx.append(seg);if(k<arr.length-1){
+      const inp=document.createElement("input");inp.type="text";inp.maxLength=200;inp.autocomplete="off";inp.autocapitalize="off";inp.spellcheck=false;inp.setAttribute("autocorrect","off");inp.enterKeyHint="next";inp.value=st.a[id][k];
+      inp.setAttribute("aria-label","Question "+q+", blank "+(k+1));
+      inp.oninput=()=>{st.a[id][k]=clean(inp.value);save();paint()};
+      inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();const all=[...document.querySelectorAll("section:not([hidden]) .tx input")];const nx=all[all.indexOf(inp)+1];if(nx)nx.focus()}};
+      tx.append(inp)}});
+    card.append(tx);list.append(card)});
+  meters[pi]=s.querySelector(".meter i");cnts[pi]=s.querySelector(".cnt");nexts[pi]=s.querySelector(".p");hints[pi]=s.querySelector(".hint");
+  const missing=document.createElement("button");
+  missing.className="p alt";missing.textContent="Go to first empty answer";
+  hints[pi].after(missing);
+  missing.onclick=()=>[...list.querySelectorAll("input")].find(input=>!input.value.trim())?.focus();
+  nexts[pi].onclick=()=>show(pi+1);
+  addPane(short,s,pi+1);
+});
+const so=document.createElement("section");
+so.innerHTML="<div class=eyebrow>Final step</div><h2>Sign off</h2><p class=desc>Enter your callsign to see your score and create a code for your instructor.</p><div class='box f'><div id=sum></div><label for=cs>Callsign (required)</label><input id=cs type=text maxlength=40 autocomplete=off><label for=nm>Name (so your results reach the right person)</label><input id=nm type=text maxlength=60 autocomplete=off></div><div class=acts><button class=p id=sgn>Create submission code</button></div><div id=res hidden></div>";
+addPane("Sign off",so,"★");
+$("cs").value=st.cs;$("nm").value=st.nm;
+$("cs").oninput=e=>{st.cs=clean(e.target.value);save()};$("nm").oninput=e=>{st.nm=clean(e.target.value);save()};
+panes[SO].onshow=()=>{$("sum").innerHTML="<p>All "+ids.length+" questions are answered. Sign off when you are ready.</p>"};
+
+let revision=0;
+$("secs").addEventListener("input",()=>{revision++;$("res").hidden=true});
+$("sgn").onclick=async()=>{
+  if(!st.cs.trim()){$("cs").focus();return}
+  const snapshot=structuredClone(st), version=revision, report=review(snapshot);
+  const result=$("res");result.hidden=false;
+  result.innerHTML='<h2 tabindex="-1"></h2><p role="status">Creating submission code…</p>';
+  result.firstChild.textContent=report.filter(r=>r.correct).length+" / "+report.length+" blanks correct";
+  result.firstChild.focus();
+  const status=result.querySelector("p");
+  try{
+    const rsa=await crypto.subtle.importKey("jwk",{"kty":"RSA","n":"xgbYaa_HJHOZP2rGh8VvH8vjID7YepmIFS3GJa9RYo36eCFUEBKIt2ypHwiEzbRfTM_QglbNM6rT7oDebvwdJ849Ak5cl8JwU8h_OInsCdlILqFpDXDY81StViSl0_UBFljxyd7Zg9kIdPV7w0ic9tggwGPYQUxuIz3O4796xxSnJI0z3QgqdrAPQBEvJVgNDk8CM9T7zQN-YVdVvnr0PwEWqAZEQXkVgzdcXDTrONtTzHMZ_2RggrQ7wTuteJlRnkBzn56oP1bBfIKk4Ls3mrtjys43Z7OknBWOcx_W6ebxHCZkLOiLj8eBAWINs9iKnY2cCl5s73dKb_p7_Q6U7capw-5qdzIGHHgSK-p2VHdODLadRivcSHAc1qwCKiRZFwa2VHOXjQ9jUebtnTBdDfUiV1HoeB4yar9o67sA-0EYgMpgMPwH60ry_nWLe_PIUR9Cr72_TAfLJ6FOxrUjgPfnzwEhcgA8Kh66h4syc42D2EdDoYRzImQ_xoY-bPsL","e":"AQAB"},algorithm,false,["wrapKey"]);
+    const aes=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt"]);
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const wrapped=await crypto.subtle.wrapKey("raw",aes,rsa,{name:"RSA-OAEP"});
+    const bytes=new TextEncoder().encode(JSON.stringify({...snapshot,at:new Date().toISOString()}));
+    const encrypted=await crypto.subtle.encrypt({name:"AES-GCM",iv},aes,bytes);
+    if(version!==revision||!status.isConnected)return;
+    const code=["NH3",pack(wrapped),pack(iv),pack(encrypted)].join(".");
+    status.textContent="Send this code or its text file to the instructor who shared the quiz. Use the same email or message thread.";
+    result.insertAdjacentHTML("beforeend",'<textarea aria-label="Submission code" readonly rows="4"></textarea><div class="acts"><button class="p" id="copy">Copy code</button><button class="p alt" id="download">Save as file</button></div>');
+    const field=result.querySelector("textarea");field.value=code;
+    $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(code);status.textContent="Copied. Paste the code into your message to the instructor."}catch{field.focus();field.select();status.textContent="The code is selected. Use your device’s Copy command."}};
+    $("download").onclick=()=>{const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([code],{type:"text/plain"}));link.download="night-heron-"+snapshot.seed+".txt";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)};
+  }catch{status.textContent="Could not create the encrypted code. Open the quiz in a current browser on HTTPS or as a local HTML file and try again."}
+};
+function paint(){
+  const done=ids.filter(filled).length;$("prog").textContent=done+" / "+ids.length+" answered";
+  P.forEach((p,pi)=>{const tot=inPart(pi).length,l=left(pi);meters[pi].style.width=(100*(tot-l)/tot)+"%";cnts[pi].textContent=(tot-l)+" of "+tot+" answered";
+    hints[pi].nextElementSibling.hidden=!l;nexts[pi].disabled=l>0;nexts[pi].textContent=pi<P.length-1?"Continue to Part "+(pi+2):"Continue to sign-off";hints[pi].textContent=l?"Answer every question in this part to continue ("+l+" left).":""});
+  panes.forEach((p,i)=>{if(i===ADM)return;const ok=allowed(i);p.t.setAttribute("aria-disabled",!ok);p.t.setAttribute("aria-current",p.el.hidden?"false":"step");p.t.classList.toggle("done",i<P.length&&left(i)===0)});
+  if(ADM>=0)panes[ADM].t.setAttribute("aria-current",panes[ADM].el.hidden?"false":"step");
+}
+cur=Math.min(firstOpen(),SO);show(cur,true);
+
+const welcome=$("welcome");
+document.querySelectorAll(".reset").forEach(button=>button.onclick=()=>{
+ if(!confirm("Clear this device’s saved answers and start a new attempt? Save any submission code you need first."))return;
+ try{localStorage.removeItem("night-heron-basics-v1")}catch{} location.reload();
+});
+$("resume").onclick=()=>welcome.close();
+welcome.addEventListener("cancel",e=>e.preventDefault());
+try{if(localStorage.getItem("night-heron-basics-v1"))welcome.showModal()}catch{}
+</script></body></html>
